@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=19">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=19">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v19"; window.APP_NEWS = [{"t":"Visual novo","d":"Tela inicial com o último rascunho para continuar, ícone e cor por tipo de relatório e progresso em cada relatório."},{"t":"Checklist mais rápido","d":"Ao responder um item, a tela desce sozinha para o próximo. Dá para desligar em Ajustes."},{"t":"N/A","d":"A opção N/D agora se chama N/A, também nos relatórios antigos e no PDF."},{"t":"Ícone e abertura novos","d":"O Android troca o ícone sozinho em até um dia depois de abrir o app."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v20"; window.APP_NEWS = [{"t":"Avisos de atualização","d":"Toque em Ativar na tela inicial (ou em Ajustes) para receber uma notificação no celular quando o app atualizar."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -100,6 +100,10 @@ main{padding-bottom:120px}
 .sync-line svg{width:18px;height:18px;flex:none}
 .sync-line.err{border-color:var(--warn)}
 .sync-line .btn{flex:none}
+.aviso-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;font-size:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:var(--r);padding:10px 10px 10px 12px;margin-top:18px}
+.aviso-line>span:first-child{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+.aviso-line svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.aviso-line .acts{display:flex;gap:6px;margin-left:auto}
 .lg-err{color:var(--bad);font-size:14px;margin:0}
 .lg-err:empty{display:none}
 .lg-info{font-size:14px;margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
@@ -710,6 +714,7 @@ const ICON = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5H7z"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
 };
@@ -1137,6 +1142,7 @@ async function renderHome(){
       <h2>Qual relatório você vai fazer?</h2><p>${esc(C.intro)}</p></div>
     ${installHTML()}
     ${models}
+    <div id="avisoLine"></div>
     <div class="sync-line" id="syncLine"></div>
     <div class="saved-h"><h3 class="grp-t">Relatórios neste aparelho</h3><span id="selTop"></span></div>
     <div id="savedTools"></div>
@@ -1146,7 +1152,7 @@ async function renderHome(){
   </div>`;
   if(selMode) exitSelect(false, true);
   savedList = (await dbList()).filter(m => m.broken || (m.client || "vale") === CLIENT).filter(m => m.broken || tplById(m.templateId));
-  renderSaved(); renderSyncLine(); renderContinuar();
+  renderSaved(); renderSyncLine(); renderContinuar(); renderConviteAvisos();
 }
 // "Continuar de onde parou": o rascunho mais recente do cliente aberto, dentro da faixa do topo
 function renderContinuar(){
@@ -1387,6 +1393,8 @@ document.addEventListener("click", async e => {
   else if(act==="open"){ let r = null; try { r = await dbGet(b.dataset.id); } catch(e){} if(r){ R = r; renderForm(); navOpen("form"); } else toast("Não foi possível abrir este relatório"); }
   else if(act==="del"){ if(await confirmSheet("Excluir relatório?", conta ? "O rascunho e as fotos dele serão apagados deste aparelho e da sua conta." : "O rascunho e as fotos dele serão apagados deste aparelho.", "Excluir")){ await excluirRelatorios([b.dataset.id]); renderHome(); toast("Relatório excluído"); } }
   else if(act==="login") openLogin();
+  else if(act==="avisos-sim") tocarAtivarAvisos();
+  else if(act==="avisos-nao"){ const k = (await kvGet("avisos")) || {}; await kvSet("avisos", {...k, dispensado:Date.now()}); renderConviteAvisos(); }
   else if(act==="sync") sync();
   else if(act==="selmode") enterSelect();
   else if(act==="pick"){ const id = b.dataset.id; if(selIds.has(id)) selIds.delete(id); else selIds.add(id); renderSaved(); }
@@ -1620,6 +1628,64 @@ async function excluirConta(){
     conta = null; await contaSave(); busy(false); closeSheet(); renderHome(); toast("Conta excluída");
   } catch(e){ busy(false); toast("Não foi possível excluir agora. Verifique a internet e tente de novo."); }
 }
+/* ============ avisos de atualização (Firebase Cloud Messaging) ============
+   Quem ativa recebe no celular uma notificação quando sai versão nova, mesmo com o app fechado.
+   O aviso é enviado pelo console do Firebase (Messaging > Nova campanha), escolhendo o app:
+   "Relatórios GPBR" (oficial) ou "Relatórios GPBR - teste". A biblioteca do Firebase só é carregada aqui. */
+const FCM = {vapid:"BCaGEU6M4IHDn2nuES_cq-5LNfuExiIXhx2ozwt3ruhuaEUZ8KInei4fRIUr-8ditdD5aBh3ZvRriN-T7he8Qzk", sender:"692696696884",
+  appId: IS_TESTE ? "1:692696696884:web:5d94befcf9e64eefd26261" : "1:692696696884:web:2b0f3a658e1b4c43d26261"};
+const avisosSuportados = () => !inClaude && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let fcmCarga = null;
+function carregarFcm(){
+  const add = src => new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
+  fcmCarga ||= add("vendor/firebase-app-compat.js").then(() => add("vendor/firebase-messaging-compat.js")).catch(e => { fcmCarga = null; throw e; });
+  return fcmCarga;
+}
+async function fcmMensagens(){
+  await carregarFcm();
+  const app = firebase.apps.find(a => a.name === "avisos") || firebase.initializeApp({apiKey:FB.key, projectId:FB.project, messagingSenderId:FCM.sender, appId:FCM.appId}, "avisos");
+  return firebase.messaging(app);
+}
+// pede a permissão (só com um toque da pessoa) e registra o aparelho para receber os avisos
+async function ativarAvisos(silencioso){
+  if(!avisosSuportados()) throw new Error("Este navegador não recebe avisos. No iPhone, adicione o app à tela de início e abra por lá.");
+  if(!navigator.onLine) throw new Error("Sem internet. Conecte-se e toque de novo.");
+  const perm = silencioso ? Notification.permission : await Notification.requestPermission();
+  if(perm !== "granted") throw new Error("Os avisos estão bloqueados. Libere as notificações do app nas configurações do celular e toque de novo.");
+  const m = await fcmMensagens();
+  const token = await m.getToken({vapidKey:FCM.vapid, serviceWorkerRegistration:await navigator.serviceWorker.ready});
+  if(!token) throw new Error("Não foi possível ativar os avisos agora. Tente de novo.");
+  await kvSet("avisos", {on:true, at:Date.now()});
+  return token;
+}
+async function desativarAvisos(){
+  try { const m = await fcmMensagens(); await m.deleteToken(); } catch(e){}
+  await kvSet("avisos", {on:false, at:Date.now()});
+}
+const avisosLigados = async () => !!((await kvGet("avisos")) || {}).on && avisosSuportados() && Notification.permission === "granted";
+// ao abrir o app, renova o registro de quem já ativou (o Firebase pode trocar o código do aparelho)
+async function renovarAvisos(){ if(navigator.onLine && await avisosLigados()) ativarAvisos(true).catch(() => {}); }
+// convite na tela inicial, até ativar ou tocar em "Agora não"
+async function renderConviteAvisos(){
+  const el = $("#avisoLine"); if(!el) return;
+  const k = (await kvGet("avisos")) || {};
+  if(!avisosSuportados() || k.on || k.dispensado || Notification.permission === "denied"){ el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="aviso-line"><span>${ICON.bell}<span>Receba um aviso no celular quando o app for atualizado.</span></span>
+    <span class="acts"><button class="btn sm ghost" data-act="avisos-nao" type="button">Agora não</button><button class="btn sm pri" data-act="avisos-sim" type="button">Ativar</button></span></div>`;
+}
+async function tocarAtivarAvisos(){
+  busy(true, "Ativando os avisos…");
+  try { await ativarAvisos(false); busy(false); toast("Avisos ativados. Você vai saber quando o app atualizar", 3500); }
+  catch(e){ busy(false); toast(e.message, 4500); }
+  renderConviteAvisos();
+}
+async function avisosHTML(){
+  if(!avisosSuportados()) return `<div class="privbox conta-box"><b>Avisos de atualização</b><span>Este navegador não recebe avisos. No iPhone, adicione o app à tela de início e abra por lá.</span></div>`;
+  const on = await avisosLigados();
+  return `<div class="privbox conta-box"><b>Avisos de atualização</b>
+    <span>${on ? "Ativados neste aparelho: você recebe uma notificação quando sai versão nova." : Notification.permission === "denied" ? "As notificações estão bloqueadas para este app nas configurações do celular." : "Receba uma notificação no celular quando o app for atualizado."}</span>
+    <div class="acts">${on ? '<button class="btn sm" id="stAvisoOff" type="button">Desativar avisos</button>' : '<button class="btn sm pri" id="stAvisoOn" type="button">Ativar avisos</button>'}</div></div>`;
+}
 async function contaHTML(){
   if(!conta) return `<div class="privbox conta-box"><b>Conta</b><span>Entre para ver os seus relatórios no celular e no computador.</span>
     <div class="acts"><button class="btn sm pri" id="stLogin" type="button">Entrar ou criar conta</button></div></div>`;
@@ -1682,11 +1748,12 @@ function confirmSheet(title, text, okLabel){
   });
 }
 async function openSettings(){
-  const contaBox = await contaHTML();
+  const contaBox = await contaHTML(), avisosBox = await avisosHTML();
   const slot = (k, lbl) => `<div class="f"><span class="lbl">${lbl}</span><div class="logo-slot"><div class="pv">${settings[k]?`<img src="${settings[k].data}" alt="">`:"sem logo"}</div>
     <button class="btn sm" data-logo="${k}" type="button">Escolher imagem</button>${settings[k]?`<button class="btn sm ghost danger" data-unlogo="${k}" type="button">Remover</button>`:""}</div></div>`;
   openSheet(`<h3>Ajustes</h3>
     ${contaBox}
+    ${avisosBox}
     <div class="f"><label for="st-resp">Responsável técnico padrão</label><input type="text" id="st-resp" value="${esc(settings.resp)}" placeholder="Preenche automaticamente novos relatórios"></div>
     <div class="f"><label for="st-emp">Empresa padrão da equipe</label><input type="text" id="st-emp" value="${esc(settings.empresa)}"></div>
     <div class="f"><span class="lbl" id="st-theme-l">Tema da tela</span><div class="seg" style="--n:3" role="radiogroup" aria-labelledby="st-theme-l">${THEMES.map(([k, l]) =>
@@ -1710,6 +1777,8 @@ async function openSettings(){
   on("#stSync", async () => { busy(true, "Sincronizando…"); await sync(); busy(false); toast(syncSt.msg); });
   on("#stSair", () => openSair());
   on("#stDelConta", () => excluirConta());
+  on("#stAvisoOn", async () => { closeSheet(); await tocarAtivarAvisos(); });
+  on("#stAvisoOff", async () => { await desativarAvisos(); closeSheet(); toast("Avisos desativados neste aparelho"); renderConviteAvisos(); });
   $("#stWipe").onclick = async () => {
     if(await confirmSheet("Excluir todos os seus dados?", "Apaga deste aparelho todos os relatórios, fotos, ajustes e logos. PDFs já salvos ou compartilhados não são afetados. Não dá para desfazer.", "Excluir tudo")){ busy(true, "Excluindo dados…"); await wipeAll(); }
   };
@@ -1965,6 +2034,7 @@ function buildPdf(r){
   await renderHome();
   ready = true; if(timeUp) hide();
   if(conta) sync();
+  renovarAvisos();
 })();
 </script>
 <script>
