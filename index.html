@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15202B">
+<meta name="theme-color" content="#1C2830">
 <meta name="description" content="Relatórios de inspeção, preventiva (MTM) e corretiva com fotos e PDF.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v18"; window.APP_NEWS = [{"t":"Esqueci a senha","d":"Para alterar a senha, entre em contato com o desenvolvedor do app."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=19">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=19">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v19"; window.APP_NEWS = [{"t":"Visual novo","d":"Tela inicial com o último rascunho para continuar, ícone e cor por tipo de relatório e progresso em cada relatório."},{"t":"Checklist mais rápido","d":"Ao responder um item, a tela desce sozinha para o próximo. Dá para desligar em Ajustes."},{"t":"N/A","d":"A opção N/D agora se chama N/A, também nos relatórios antigos e no PDF."},{"t":"Ícone e abertura novos","d":"O Android troca o ícone sozinho em até um dia depois de abrir o app."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -295,6 +295,119 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+
+/* ============ visual "Talude" ============
+   App de campo em mina: fundo claro frio para ler no sol, ardósia nas barras e laranja GroundProbe nas ações.
+   Único enfeite: curvas de nível (mapa topográfico) com a varredura do radar no topo da tela inicial.
+   Textos em letra normal (sem MAIÚSCULAS); cada tipo de relatório tem uma cor e um ícone. */
+:root{
+  --bg:#E9ECE6; --surface:#FFFFFF; --sunk:#F3F5F0; --ink:#17232B; --muted:#56636B; --line:#CDD4CB;
+  --accent:#E2690F; --accent-ink:#FFFFFF; --accent-soft:#FBE6D3;
+  --ok:#1F8A4C; --warn:#B47F06; --bad:#BE3527; --na:#6B7880; --bar:#1C2830; --bar-2:#2A3842; --r:12px;
+  --k-prev:#2F6B8A; --k-insp:#3C7D5E; --k-corr:#9A4321; --k-jc:#A57A12; --k-dia:#4A5A66;
+  --topo:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220'><g fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.2'><path d='M-20 190 C60 150 110 175 170 140 S290 60 440 90'/><path d='M-20 168 C55 130 115 150 175 118 S285 40 440 66'/><path d='M-20 146 C50 110 120 126 180 96 S280 22 440 44'/><path d='M-20 124 C48 92 125 102 186 76 S276 6 440 22'/><path d='M-20 102 C46 74 130 80 192 56 S272 -8 440 2'/><path d='M-20 212 C70 172 105 198 165 164 S300 82 440 116'/><path d='M60 220 C120 200 150 205 210 180 S330 120 440 140'/></g><circle cx='318' cy='62' r='3' fill='%23E2690F'/><path d='M318 62 L392 20' stroke='%23E2690F' stroke-opacity='.55' stroke-width='1.4'/><path d='M318 62 m-52 -6 a52 52 0 0 1 92 -26' fill='none' stroke='%23E2690F' stroke-opacity='.35' stroke-width='1.2'/></svg>");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10181D; --surface:#18232A; --sunk:#131D23; --ink:#E7ECE9; --muted:#97A4AB; --line:#2A3740;
+  --accent:#F28A35; --accent-ink:#1B0E04; --accent-soft:#3A2515; --bar:#0B1216; --bar-2:#1D2930;
+  --ok:#3DBA72; --warn:#E3AE2B; --bad:#EE6A5E; --na:#8E9AA1;
+  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6}}
+:root[data-theme="dark"]{
+  --bg:#10181D; --surface:#18232A; --sunk:#131D23; --ink:#E7ECE9; --muted:#97A4AB; --line:#2A3740;
+  --accent:#F28A35; --accent-ink:#1B0E04; --accent-soft:#3A2515; --bar:#0B1216; --bar-2:#1D2930;
+  --ok:#3DBA72; --warn:#E3AE2B; --bad:#EE6A5E; --na:#8E9AA1;
+  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6}
+.top{border-bottom:0}
+.top h1{text-transform:none;letter-spacing:0;font-size:22px}
+.top h1 small{opacity:.75;letter-spacing:0}
+.icon-btn{border-color:rgba(255,255,255,.18);border-radius:10px}
+.intro{position:relative;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:18px max(16px,env(safe-area-inset-left,0px)) 26px;
+  background:var(--bar) var(--topo) right -40px bottom -30px/420px 220px no-repeat;color:#EEF2EF;border-radius:0 0 22px 22px}
+.intro h2{text-transform:none;font-size:34px;line-height:1.02;letter-spacing:-.005em;margin:14px 0 8px;max-width:14ch}
+.intro p{color:#B9C4C9;font-size:15px}
+.client-chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#EEF2EF}
+.client-chip .sw{color:#F4A15C;text-transform:none;letter-spacing:0;font-size:14px}
+/* continuar o último rascunho */
+.cont-card{margin-top:20px;display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.cont-card>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cont-card small{color:#F4A15C;font-size:13px;font-weight:600}
+.cont-card b{font-family:var(--display);font-size:22px;line-height:1.1;color:#fff}
+.cont-card span{color:#B9C4C9;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-card .btn{flex:none;min-height:46px;padding:0 18px}
+.pbar{height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+/* grupos e modelos */
+.grp-t{text-transform:none;letter-spacing:0;font-size:20px;color:var(--ink);font-weight:700;margin:28px 0 10px}
+.grp-t::after{display:none}
+.tpl-grid{grid-template-columns:1fr;gap:8px}
+.tpl{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:2px;align-items:center;min-height:0;padding:12px 44px 12px 12px;border-radius:14px}
+.tpl::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:translateY(-50%) rotate(-45deg)}
+.tpl b{grid-column:2;text-transform:none;font-size:20px;letter-spacing:0}
+.tpl>span:not(.k-ic){grid-column:2}
+.tpl .tag{display:none}
+.tpl .k-ic{grid-row:1/span 2;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--k,var(--accent))}
+.tpl .k-ic svg{width:26px;height:26px}
+.tpl.k-prev{--k:var(--k-prev)} .tpl.k-insp{--k:var(--k-insp)} .tpl.k-corr{--k:var(--k-corr)} .tpl.k-jc{--k:var(--k-jc)} .tpl.k-dia{--k:var(--k-dia)}
+/* relatórios salvos: quanto já foi preenchido */
+.rep{border-radius:var(--r)}
+.rep .m{font-family:var(--body);font-size:13.5px}
+.rep .acts{grid-row:1/span 3}
+.rep:not(.pick) .pill{display:none}
+.rep .t[data-pct]{display:flex;align-items:center;gap:8px}
+.rep .t[data-pct]::after{content:attr(data-pct);margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.rep.done .t[data-pct]::after{color:var(--ok)}
+.rep .pbar{grid-column:1;background:var(--sunk);height:5px;margin-top:6px}
+.rep.done .pbar i{background:var(--ok)}
+.pill{text-transform:none;letter-spacing:0;font-size:12px;padding:3px 9px}
+.btn{border-radius:10px}
+.btn.pri{box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+/* formulário */
+.f label,.f .lbl,.lbl{text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:600;color:var(--muted)}
+.sec{border-radius:16px;overflow:hidden}
+.sec>h3{position:relative;text-transform:none;letter-spacing:0;font-size:22px;padding:14px 16px;align-items:center;background:var(--sunk)}
+.sec>h3 .n{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:17px}
+.sec>h3 .sbar{position:absolute;left:0;right:0;bottom:-1px;height:3px}
+.sec>h3 .sbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.item{position:relative}
+.item::before{content:"";position:absolute;left:-14px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+.item:first-child::before{top:0}
+.item[data-st="ok"]::before{background:var(--ok)} .item[data-st="warn"]::before{background:var(--warn)}
+.item[data-st="bad"]::before{background:var(--bad)} .item[data-st="na"]::before{background:var(--na)}
+.seg button{min-height:48px;border-radius:10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg button svg{width:17px;height:17px;flex:none;opacity:.55}
+/* 4 opções lado a lado no celular: o ícone fica em cima do texto para caber */
+.seg:not(.wide):not(.stack){grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.seg:not(.wide):not(.stack) button{flex-direction:column;gap:3px;min-height:58px;padding:6px 2px;font-size:14.5px;line-height:1.1}
+.seg button.on svg{opacity:1}
+.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.bar{box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+.bar .ring{width:46px;height:46px;flex:none;position:relative;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+.bar .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.bar .ring circle{transition:stroke-dasharray .3s}
+.bar .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion: reduce){.sec>h3 .sbar i,.bar .ring circle{transition:none}}
+
+/* abertura "Talude": curvas de nível em tela cheia e a varredura do radar (o único movimento do app) */
+.splash{background:var(--bar,#1C2830);align-items:flex-start;justify-content:flex-end;text-align:left;gap:0;overflow:hidden;
+  padding:calc(32px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) calc(112px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
+.splash .sp-topo{position:absolute;inset:0;background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20420%20900'%20preserveAspectRatio%3D'xMidYMid%20slice'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-opacity%3D'.09'%20stroke-width%3D'1.2'%3E%3Cpath%20d%3D'M-40%2040%20C%2090%2010%2C%20170%2080%2C%20260%2032%20S%20400%20-10%2C%20460%2054'%2F%3E%3Cpath%20d%3D'M-40%2090%20C%2090%2048%2C%20170%20142%2C%20260%2082%20S%20400%2028%2C%20460%20104'%2F%3E%3Cpath%20d%3D'M-40%20140%20C%2090%2086%2C%20170%20204%2C%20260%20132%20S%20400%2066%2C%20460%20154'%2F%3E%3Cpath%20d%3D'M-40%20190%20C%2090%20124%2C%20170%20266%2C%20260%20182%20S%20400%20104%2C%20460%20204'%2F%3E%3Cpath%20d%3D'M-40%20240%20C%2090%20210%2C%20170%20280%2C%20260%20232%20S%20400%20190%2C%20460%20254'%2F%3E%3Cpath%20d%3D'M-40%20290%20C%2090%20248%2C%20170%20342%2C%20260%20282%20S%20400%20228%2C%20460%20304'%2F%3E%3Cpath%20d%3D'M-40%20340%20C%2090%20286%2C%20170%20404%2C%20260%20332%20S%20400%20266%2C%20460%20354'%2F%3E%3Cpath%20d%3D'M-40%20390%20C%2090%20324%2C%20170%20466%2C%20260%20382%20S%20400%20304%2C%20460%20404'%2F%3E%3Cpath%20d%3D'M-40%20440%20C%2090%20410%2C%20170%20480%2C%20260%20432%20S%20400%20390%2C%20460%20454'%2F%3E%3Cpath%20d%3D'M-40%20490%20C%2090%20448%2C%20170%20542%2C%20260%20482%20S%20400%20428%2C%20460%20504'%2F%3E%3Cpath%20d%3D'M-40%20540%20C%2090%20486%2C%20170%20604%2C%20260%20532%20S%20400%20466%2C%20460%20554'%2F%3E%3Cpath%20d%3D'M-40%20590%20C%2090%20524%2C%20170%20666%2C%20260%20582%20S%20400%20504%2C%20460%20604'%2F%3E%3Cpath%20d%3D'M-40%20640%20C%2090%20610%2C%20170%20680%2C%20260%20632%20S%20400%20590%2C%20460%20654'%2F%3E%3Cpath%20d%3D'M-40%20690%20C%2090%20648%2C%20170%20742%2C%20260%20682%20S%20400%20628%2C%20460%20704'%2F%3E%3Cpath%20d%3D'M-40%20740%20C%2090%20686%2C%20170%20804%2C%20260%20732%20S%20400%20666%2C%20460%20754'%2F%3E%3Cpath%20d%3D'M-40%20790%20C%2090%20724%2C%20170%20866%2C%20260%20782%20S%20400%20704%2C%20460%20804'%2F%3E%3Cpath%20d%3D'M-40%20840%20C%2090%20810%2C%20170%20880%2C%20260%20832%20S%20400%20790%2C%20460%20854'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/cover no-repeat}
+.splash .sp-sweep{position:absolute;left:78%;top:28%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(226,105,15,0) 0deg,rgba(226,105,15,0) 300deg,rgba(226,105,15,.26) 358deg,rgba(226,105,15,0) 360deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 30%,transparent 60%);mask:radial-gradient(circle,#000 0,#000 30%,transparent 60%);
+  animation:sp-varre 2.4s cubic-bezier(.4,.1,.3,1) both}
+.splash .sp-radar{position:absolute;left:78%;top:28%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E2690F;box-shadow:0 0 0 6px rgba(226,105,15,.18),0 0 0 18px rgba(226,105,15,.07)}
+@keyframes sp-varre{from{transform:rotate(-140deg);opacity:0}15%{opacity:1}to{transform:rotate(200deg);opacity:1}}
+.splash .sp-body{position:relative;display:flex;flex-direction:column;gap:12px;max-width:22rem}
+.splash .sp-mark{width:58px;height:58px;border-radius:16px;background:#E2690F;color:#fff;display:grid;place-items:center;margin-bottom:6px}
+.splash .sp-mark svg{width:32px;height:32px}
+.splash h1{font-size:54px;line-height:.95;letter-spacing:-.01em;text-transform:none}
+.splash p{letter-spacing:0;color:#B9C4C9;font-size:16px;line-height:1.4}
+.splash .teste-tag{letter-spacing:0;font-size:14px}
+.splash .load{width:100%;max-width:220px;margin-top:10px}
+.splash .load i{background:#E2690F}
+.splash .dev{left:max(28px,env(safe-area-inset-left,0px));right:auto;flex-direction:row;gap:6px;align-items:baseline;letter-spacing:0;text-transform:none;font-size:14px}
+.splash .dev b{font-size:16px;letter-spacing:0}
+@media (prefers-reduced-motion: reduce){.splash .sp-sweep{animation:none;transform:rotate(200deg)}}
 </style>
 
 <header class="top">
@@ -304,7 +417,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 <main id="view"></main>
 <div class="bar" id="bar" hidden>
   <div class="wrap">
-    <span class="status" id="saveState">Salvo</span>
+    <span class="ring" aria-hidden="true"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ringArc" cx="23" cy="23" r="19" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 120"/></svg><b id="ringPct">0%</b></span>
+    <span class="status" id="saveState" role="status">Salvo</span>
     <button class="btn pri" id="finish" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
       Finalizar e gerar PDF
@@ -313,12 +427,17 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 </div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="splash" id="splash" role="button" tabindex="0" aria-label="Abrir os relatórios">
-  <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="20" y="14" width="56" height="74" rx="4" fill="#D9640A"/><rect x="26" y="22" width="44" height="60" rx="2" fill="#F2F5F4"/><rect x="36" y="9" width="24" height="11" rx="3" fill="#15202B" stroke="#D9640A" stroke-width="3"/><path d="M35 52l9 9 17-20" fill="none" stroke="#1D8549" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>Relatórios<br>GPBR</h1>
-  <p>Inspeção · Preventiva · Corretiva</p>
-  <p class="teste-tag" id="splashTeste" hidden>VERSÃO DE TESTE</p>
-  <div class="load"><i></i></div>
-  <div class="dev">Desenvolvido por<b>Emerson Costa</b></div>
+  <div class="sp-topo" aria-hidden="true"></div>
+  <div class="sp-sweep" aria-hidden="true"></div>
+  <span class="sp-radar" aria-hidden="true"></span>
+  <div class="sp-body">
+    <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/></svg></span>
+    <h1>Relatórios<br>GPBR</h1>
+    <p>Preventiva, inspeção, corretiva e report diário, do campo direto para o PDF.</p>
+    <p class="teste-tag" id="splashTeste" hidden>Versão de teste</p>
+    <div class="load"><i></i></div>
+  </div>
+  <div class="dev">Desenvolvido por <b>Emerson Costa</b></div>
 </div>
 <div class="drawer" id="drawer" hidden>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
@@ -339,8 +458,24 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 <script>
 "use strict";
 /* ============ Modelos (extraídos dos .docx de padronização Dynaway) ============ */
-const ST4 = ["Bom","Reparar","Substituir","N/D"];
-const TONE = {"Bom":"ok","Reparar":"warn","Substituir":"bad","N/D":"na","Sim":"ok","Não":"bad","Operante":"ok","Operante com restrição":"warn","Inoperante":"bad","Aguardando suporte de outra equipe":"na","Realizada":"ok"};
+const ST4 = ["Bom","Reparar","Substituir","N/A"];
+// ícones: um por tipo de relatório (tela inicial) e um por status do checklist
+const sv24 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const ICON_KIND = {
+  prev: sv24('<path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/>'),
+  insp: sv24('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="m8 11 2 2 4-4"/>'),
+  corr: sv24('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+  jc: sv24('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
+  dia: sv24('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>'),
+};
+const KIND_KEY = {"Preventiva":"prev", "Inspeção":"insp", "Corretiva":"corr", "JobCard":"jc", "Diário":"dia"};
+const ICON_ST = {
+  "Bom": sv24('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  "Reparar": sv24('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+  "Substituir": sv24('<path d="M4 9h13l-3-3M20 15H7l3 3"/>'),
+  "N/A": sv24('<path d="M6 12h12"/>'),
+};
+const TONE = {"Bom":"ok","Reparar":"warn","Substituir":"bad","N/A":"na","N/D":"na","Sim":"ok","Não":"bad","Operante":"ok","Operante com restrição":"warn","Inoperante":"bad","Aguardando suporte de outra equipe":"na","Realizada":"ok"};
 
 const SOLAR = ["Limpeza dos painéis solares","Reaperto do painel elétrico","Teste dos componentes (DC/DC, inversor, controlador)",{t:"Verificar tensão do banco de baterias",unit:"V"},"Verificar condição dos polos das baterias","Checar conectores MC4 dos painéis solares","Checar limpeza e conservação do container"];
 const SOLAR_PH = ["Limpeza dos painéis solares","Tensão do banco de baterias","Condição dos polos das baterias"];
@@ -672,7 +807,14 @@ async function dbList(){
 async function dbGet(id){
   const rec = await tx("reports", "readonly", st => st.get(id), () => mem.get(id)).catch(() => mem.get(id));
   if(!rec) return null;
-  return rec.body ? unseal(rec.body) : rec;
+  return paraNA(rec.body ? await unseal(rec.body) : rec);
+}
+// a opção "N/D" passou a se chamar "N/A": relatórios antigos são convertidos ao abrir
+function paraNA(r){
+  if(!r) return r;
+  Object.values(r.answers || {}).forEach(a => { if(a && a.status === "N/D") a.status = "N/A"; });
+  if(r.final && r.final.omFin === "N/D") r.final.omFin = "N/A";
+  return r;
 }
 const dbDel = id => { mem.delete(id); return tx("reports", "readwrite", st => st.delete(id), () => {}).catch(() => {}); };
 // exclusão feita pelo usuário: anota para a conta (e os outros aparelhos) excluírem também na próxima sincronização
@@ -870,7 +1012,7 @@ const DEFAULT_LOGOS = window.DEFAULT_LOGOS || null;   // definido por logos.js n
 // Logos do PDF: GroundProbe no cabeçalho; Orica Digital Solutions e a faixa de marcas no rodapé
 const LOGO_SLOTS = [["logoL","Cabeçalho, à esquerda"], ["logoF1","Rodapé, à esquerda"], ["logoF2","Rodapé, faixa de marcas"]];
 const LOGO_V = 2;   // aumente quando os logos padrão mudarem, para substituir os antigos nos aparelhos
-let settings = {resp:"", empresa:"GPBR", stamp:true, gallery:true, theme:"auto", logoL:null, logoF1:null, logoF2:null};
+let settings = {resp:"", empresa:"GPBR", stamp:true, gallery:true, theme:"auto", autoNext:true, logoL:null, logoF1:null, logoF2:null};
 function applyDefaultLogos(){ LOGO_SLOTS.forEach(([k]) => settings[k] = DEFAULT_LOGOS[k] || null); delete settings.logoR; settings.logoDefaults = LOGO_V; }
 async function loadSettings(){
   try { const box = await kvGet("settings"); if(box) Object.assign(settings, await unseal(box)); } catch(e){}
@@ -953,6 +1095,7 @@ function updateProgress(){
   const a = audit(R); const pct = a.total ? Math.round(a.done/a.total*100) : 0;
   $("#prog i").style.width = pct+"%";
   const c = $("#pct"); if(c) c.textContent = pct+"% preenchido";
+  const C = 2 * Math.PI * 19; $("#ringArc").setAttribute("stroke-dasharray", (C * pct / 100) + " " + C); $("#ringPct").textContent = pct + "%";
 }
 
 /* ============ topo ============ */
@@ -984,7 +1127,7 @@ async function renderHome(){
   const groups = [["Preventiva","Manutenção preventiva (MTM)"],["Inspeção","Inspeção"],["Corretiva","Manutenção corretiva"],["JobCard","JobCard de MTM"],["Diário","Report diário de campo"]];
   const count = T => { let it=0, ph=0, mt=0; T.sections.forEach(s => { if(s.type==="checklist"){ if(s.mat) mt+=s.items.length; else it+=s.items.length; ph+=s.photos.length; } if(s.type==="activities") it+=s.items.length; if(s.type==="photos" && !s.optional) ph+=s.groups.length; }); return [it, ph, mt]; };
   const card = T => { const [it, ph, mt] = count(T); const meta = T.kind==="Corretiva" ? "Falha, ação, classe e evidências" : T.diario ? "Status, horários, segurança, atividades e fotos" : T.kind==="JobCard" ? `${it} atividades · ${mt} materiais` : `${it} ${T.kind==="Inspeção"?"atividades":"itens"} · ${ph} ${ph>1?"grupos de fotos":"grupo de fotos"}`;
-    return `<button class="tpl" data-act="new" data-tid="${T.id}" type="button"><span class="tag">${esc(T.kind)}</span><b>${esc(T.name)}</b><span>${meta}</span></button>`; };
+    return `<button class="tpl k-${KIND_KEY[T.kind]||"prev"}" data-act="new" data-tid="${T.id}" type="button"><span class="k-ic" aria-hidden="true">${ICON_KIND[KIND_KEY[T.kind]||"prev"]}</span><span class="tag">${esc(T.kind)}</span><b>${esc(T.name)}</b><span>${meta}</span></button>`; };
   const C = clientOf(CLIENT), tpls = TEMPLATES.filter(t => t.client === CLIENT);
   const models = tpls.length
     ? groups.filter(([k]) => tpls.some(t => t.kind === k)).map(([k, lbl]) => `<h3 class="grp-t">${lbl}</h3><div class="tpl-grid">${tpls.filter(t=>t.kind===k).map(card).join("")}</div>`).join("")
@@ -1003,7 +1146,18 @@ async function renderHome(){
   </div>`;
   if(selMode) exitSelect(false, true);
   savedList = (await dbList()).filter(m => m.broken || (m.client || "vale") === CLIENT).filter(m => m.broken || tplById(m.templateId));
-  renderSaved(); renderSyncLine();
+  renderSaved(); renderSyncLine(); renderContinuar();
+}
+// "Continuar de onde parou": o rascunho mais recente do cliente aberto, dentro da faixa do topo
+function renderContinuar(){
+  const intro = document.querySelector(".intro"); if(!intro) return;
+  intro.querySelector(".cont-card")?.remove();
+  const d = savedList.filter(m => !m.broken && m.status !== "finalizado" && tplById(m.templateId)).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  if(!d) return;
+  const T = tplById(d.templateId), onde = [T.diario ? d.local : d.tag, T.diario ? "" : d.local].filter(Boolean).map(esc).join(", ");
+  intro.insertAdjacentHTML("beforeend", `<div class="cont-card"><div><small>Continuar de onde parou</small><b>${esc(T.name)}</b>
+    <span>${onde ? onde + ", " : ""}${d.pct}% preenchido</span><div class="pbar"><i style="width:${d.pct}%"></i></div></div>
+    <button class="btn pri" data-act="open" data-id="${d.id}" type="button">Continuar</button></div>`);
 }
 
 /* ============ relatórios salvos: abrir, excluir um ou selecionar vários ============ */
@@ -1045,7 +1199,8 @@ function renderSaved(){
   el.innerHTML = list.length ? list.map(m => { const [t, meta] = info(m);
     if(selMode){ const on = selIds.has(m.id);
       return `<button class="rep pick${on?" on":""}" data-act="pick" data-id="${m.id}" role="checkbox" aria-checked="${on}" type="button"><span class="box" aria-hidden="true">${on?ICON.check:""}</span><span class="t">${t}</span><span class="m">${meta}</span></button>`; }
-    return `<div class="rep"><div class="t">${t}</div><div class="m">${meta}</div><div class="acts">${m.broken ? "" : `<button class="btn sm" data-act="open" data-id="${m.id}" type="button">Abrir</button>`}${del(m.id)}</div></div>`; }).join("")
+    const p = m.broken ? 0 : m.status === "finalizado" ? 100 : (m.pct || 0);
+    return `<div class="rep${p === 100 ? " done" : ""}"><div class="t"${m.broken ? "" : ` data-pct="${p === 100 ? "PDF gerado" : p + "%"}"`}>${t}</div><div class="m">${meta}</div>${m.broken ? "" : `<div class="pbar"><i style="width:${p}%"></i></div>`}<div class="acts">${m.broken ? "" : `<button class="btn sm" data-act="open" data-id="${m.id}" type="button">Abrir</button>`}${del(m.id)}</div></div>`; }).join("")
     : savedList.length ? `<div class="empty">Nenhum relatório encontrado${savedQ ? ` para "<b>${esc(savedQ)}</b>"` : ""}.<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="qall" type="button">Limpar busca e filtro</button></div></div>`
     : `<div class="empty">Nenhum relatório de ${esc(C.name)} ainda. Os rascunhos ficam salvos automaticamente neste aparelho enquanto você preenche.</div>`;
   $("#selTop").innerHTML = list.length > 1 && !selMode ? `<button class="btn sm ghost" data-act="selmode" type="button">${ICON.check} Selecionar</button>` : "";
@@ -1085,19 +1240,31 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#drawer
 function segHTML(path, opts, val, tones){
   const wide = opts.some(o => o.length > 11) && opts.length > 2;
   return `<div class="seg${wide?" wide":""}" style="--n:${opts.length}" role="radiogroup">${opts.map(o =>
-    `<button type="button" role="radio" aria-checked="${val===o}" class="${(tones||TONE)[o]||"na"}${val===o?" on":""}" data-seg="${path}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    `<button type="button" role="radio" aria-checked="${val===o}" class="${(tones||TONE)[o]||"na"}${val===o?" on":""}" data-seg="${path}" data-v="${esc(o)}">${ICON_ST[o]||""}${esc(o)}</button>`).join("")}</div>`;
 }
 function itemHTML(k, n, it, extra){
   const a = R.answers[k] || {};
   const need = NEED.has(a.status);
   const title = extra ? `<input type="text" data-bind="xlabel.${k}" value="${esc(extra.t)}" placeholder="Descreva o item">` : `<span class="it">${esc(it.t)}${it.cod?` <code class="cod">${esc(it.cod)}</code>`:""}</span>`;
-  return `<div class="item" id="it-${k}">
+  return `<div class="item" id="it-${k}" data-st="${a.status ? TONE[a.status] || "na" : ""}">
     <div class="item-h"><span class="sn">${n}</span>${extra?`<span class="it">${title}</span><button class="btn sm ghost danger" data-act="delx" data-k="${k}" aria-label="Remover item" type="button">${ICON.x}</button>`:title}</div>
     ${segHTML("answers."+k+".status", it.opts || ST4, a.status)}
     <div class="row-obs${it.unit?" read":""}">
       ${it.unit?`<div class="reading"><input type="${it.unit==="ver."?"text":"number"}" inputmode="decimal" step="any" data-bind="answers.${k}.val" value="${esc(a.val)}" placeholder="${esc(it.ph||"Leitura")}" aria-label="${esc(it.ph||"Leitura")}"><span>${esc(it.unit)}</span></div>`:""}
       <input type="text" class="obs${need && !a.obs?" need":""}" data-bind="answers.${k}.obs" value="${esc(a.obs)}" placeholder="${need?needPh(a.status):"Observação (opcional)"}">
     </div>${it.photo ? pgroupHTML(k+"p", "Foto: "+it.photo, false, true) : ""}</div>`;
+}
+// "3 de 9" e a barra no título da seção
+function contarSecao(sec){
+  if(!sec) return; const its = sec.querySelectorAll(".item"), feitos = [...its].filter(i => i.dataset.st).length;
+  const c = sec.querySelector("h3 .c"), b = sec.querySelector("h3 .sbar i");
+  if(c) c.textContent = feitos + " de " + its.length; if(b) b.style.width = Math.round(feitos / its.length * 100) + "%";
+}
+// depois de responder um item, rola a tela até o próximo (Ajustes: "Ao responder um item, ir para o próximo")
+function proximoItem(it){
+  const todos = [...document.querySelectorAll("#view .item")], prox = todos[todos.indexOf(it) + 1]; if(!prox) return;
+  const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => prox.scrollIntoView({behavior:suave ? "smooth" : "auto", block:"start"}), 180);
 }
 function thumbHTML(gk, p, free){
   return `<div class="th"><div class="im"><img src="${p.data}" alt="${esc(p.caption||"Foto")}"><button class="del" data-act="delph" data-g="${gk}" data-p="${p.id}" aria-label="Excluir foto" type="button">${ICON.x}</button></div>
@@ -1115,14 +1282,15 @@ function refreshGroup(gk){ const el = document.getElementById("pg-"+gk); if(el) 
 
 const secOff = T => T.diario ? 1 : 2;   // a equipe é a seção 1, menos no report diário (que não tem)
 function sectionHTML(s, si, numRef){
-  const n = si + secOff(tplById(R.templateId)); let body = "", cnt = "";
+  const n = si + secOff(tplById(R.templateId)); let body = "", cnt = "", sbar = "";
   if(s.type==="checklist"){
     const items = s.items.map(norm).map((it, ii) => itemHTML("s"+si+"i"+ii, ++numRef.n, {...it, opts:it.opts || s.opts})).join("");
     const extras = (R.extra["s"+si]||[]).map(x => itemHTML(x.k, ++numRef.n, {t:x.t, opts:s.opts}, x)).join("");
     body = `<div class="items" id="items-${si}">${items}${extras}</div>
       <button class="btn ghost" data-act="addx" data-s="${si}" type="button">${ICON.plus} Adicionar ${s.mat?"material":"item"}</button>
       ${s.photos.length?`<div class="lbl">Registro fotográfico</div>${s.photos.map((g, gi) => pgroupHTML("s"+si+"g"+gi, g, false)).join("")}`:""}`;
-    cnt = s.items.length+" itens";
+    const ks = s.items.map((_, ii) => "s"+si+"i"+ii).concat((R.extra["s"+si]||[]).map(x => x.k)), feitos = ks.filter(k => R.answers[k] && R.answers[k].status).length;
+    cnt = feitos + " de " + ks.length; sbar = `<span class="sbar"><i style="width:${Math.round(feitos/ks.length*100)}%"></i></span>`;
   }
   if(s.type==="activities"){
     body = `<p class="intro-line">${esc(s.intro)} Desmarque o que não foi feito.</p><div>${s.items.map(norm).map((it, ii) => { const k="s"+si+"i"+ii, a=R.acts[k]||{};
@@ -1146,13 +1314,13 @@ function sectionHTML(s, si, numRef){
   }
   if(s.type==="final"){
     const F = R.final;
-    body = `${tplById(R.templateId).noOm ? "" : `<div class="f" id="fin-omFin"><span class="lbl req">OM finalizada?</span>${segHTML("final.omFin", ["Sim","Não","N/D"], F.omFin)}<input type="text" data-bind="final.omFinObs" value="${esc(F.omFinObs)}" placeholder="Observação (opcional)"></div>`}
+    body = `${tplById(R.templateId).noOm ? "" : `<div class="f" id="fin-omFin"><span class="lbl req">OM finalizada?</span>${segHTML("final.omFin", ["Sim","Não","N/A"], F.omFin)}<input type="text" data-bind="final.omFinObs" value="${esc(F.omFinObs)}" placeholder="Observação (opcional)"></div>`}
       <div class="f" id="fin-cond"><span class="lbl req">Condição geral do radar</span>${segHTML("final.cond", ["Operante","Operante com restrição","Inoperante"], F.cond)}<input type="text" data-bind="final.condObs" value="${esc(F.condObs)}" placeholder="Observação (opcional)"></div>
       <div class="f" id="fin-manut"><span class="lbl req">Necessária alguma manutenção adicional?</span>${segHTML("final.manut", ["Sim","Não"], F.manut, YN_INV)}<input type="text" data-bind="final.manutQual" value="${esc(F.manutQual)}" placeholder="Se sim, qual?"></div>
       <div class="f" id="fin-pend"><span class="lbl req">Há alguma pendência?</span>${segHTML("final.pend", ["Sim","Não"], F.pend, YN_INV)}<input type="text" data-bind="final.pendQual" value="${esc(F.pendQual)}" placeholder="Se sim, qual?"></div>
       <div class="f"><label for="in-nota">Nota adicional</label><textarea id="in-nota" data-bind="final.nota">${esc(F.nota)}</textarea></div>`;
   }
-  return `<section class="sec" id="sec-${si}"><h3><span class="n">${n}.</span>${esc(s.title)}<span class="c">${cnt}</span></h3><div class="sec-b">${body}</div></section>`;
+  return `<section class="sec" id="sec-${si}"><h3><span class="n">${n}.</span>${esc(s.title)}<span class="c">${cnt}</span>${sbar}</h3><div class="sec-b">${body}</div></section>`;
 }
 function teamHTML(){
   return R.team.map((m, i) => `<div class="team-row">
@@ -1204,7 +1372,8 @@ document.addEventListener("click", async e => {
     if(tx) document.querySelectorAll(`[data-when="${tx[1]}"]`).forEach(el => { el.hidden = getPath(R, path) !== el.dataset.whenV; if(!el.hidden) el.querySelector("textarea, input")?.focus({preventScroll:true}); });
     const m = path.match(/^answers\.(\w+)\.status$/);
     if(m){ const it = document.getElementById("it-"+m[1]); const obs = it && it.querySelector(".obs"); const st = getPath(R, path); const need = NEED.has(st);
-      if(obs){ obs.placeholder = need ? needPh(st) : "Observação (opcional)"; obs.classList.toggle("need", need && !obs.value); if(need) obs.focus({preventScroll:true}); } }
+      if(it){ it.dataset.st = st ? TONE[st] || "na" : ""; contarSecao(it.closest(".sec")); if(st && settings.autoNext !== false) proximoItem(it); }
+      if(obs){ obs.placeholder = need ? needPh(st) : "Observação (opcional)"; obs.classList.toggle("need", need && !obs.value); if(need && settings.autoNext === false) obs.focus({preventScroll:true}); } }
     touch(); return;
   }
   if(b.dataset.chip){
@@ -1524,6 +1693,7 @@ async function openSettings(){
       `<button type="button" role="radio" aria-checked="${settings.theme===k}" class="acc${settings.theme===k?" on":""}" data-theme-opt="${k}">${l}</button>`).join("")}</div>
       <span style="font-size:13px;color:var(--muted)">Automático segue o celular. O claro é mais fácil de ler sob sol forte.</span></div>
     <label class="switch"><input type="checkbox" id="st-stamp" ${settings.stamp?"checked":""}> Carimbar data, hora e TAG nas fotos</label>
+    <label class="switch"><input type="checkbox" id="st-next" ${settings.autoNext !== false?"checked":""}> Ao responder um item, ir para o próximo</label>
     <label class="switch"><input type="checkbox" id="st-gal" ${settings.gallery?"checked":""}> Salvar na galeria as fotos tiradas pelo app</label>
     <p style="font-size:14px">Logos impressos em todas as páginas do PDF:</p>
     ${LOGO_SLOTS.map(([k, lbl]) => slot(k, lbl)).join("")}
@@ -1551,7 +1721,7 @@ async function openSettings(){
     if(l){ logoTarget = l.dataset.logo; $("#logoIn").value = ""; $("#logoIn").click(); }
     if(u){ settings[u.dataset.unlogo] = null; saveSettings(); openSettings(); }
   };
-  $("#stSave").onclick = () => { settings.resp = $("#st-resp").value.trim(); settings.empresa = $("#st-emp").value.trim() || "GPBR"; settings.stamp = $("#st-stamp").checked; settings.gallery = $("#st-gal").checked; saveSettings(); closeSheet(); toast("Ajustes salvos"); };
+  $("#stSave").onclick = () => { settings.resp = $("#st-resp").value.trim(); settings.empresa = $("#st-emp").value.trim() || "GPBR"; settings.stamp = $("#st-stamp").checked; settings.gallery = $("#st-gal").checked; settings.autoNext = $("#st-next").checked; saveSettings(); closeSheet(); toast("Ajustes salvos"); };
 }
 let logoTarget = null;
 $("#logoIn").addEventListener("change", async e => {
@@ -1700,7 +1870,7 @@ function buildPdf(r){
           didParseCell: d => { if(d.section==="head" && d.column.index===3) d.cell.styles.halign = "center"; toneCell(d, 3); } });
         return;
       }
-      table({ head:[["Sn","Item de inspeção","Observação","Bom","Reparar","Substituir","N/D"]],
+      table({ head:[["Sn","Item de inspeção","Observação","Bom","Reparar","Substituir","N/A"]],
         body: rows.map(x => { const a = r.answers[x.k] || {}; const read = x.unit && a.val ? `Leitura: ${a.val} ${x.unit}` : "";
           return [++itemN, x.t, [read, a.obs].filter(Boolean).join("\n"), ...ST4.map(o => mark(a.status===o, TONE[o]))]; }),
         headStyles:{halign:"center"},
@@ -1740,8 +1910,8 @@ function buildPdf(r){
     if(s.type==="final"){
       const F = r.final;
       heading(s.title);
-      if(!T.noOm) table({ head:[["Item de inspeção","Observação","Sim","Não","N/D"]],
-        body:[["OM finalizada", F.omFinObs||"", mark(F.omFin==="Sim","ok"), mark(F.omFin==="Não","bad"), mark(F.omFin==="N/D","na")]],
+      if(!T.noOm) table({ head:[["Item de inspeção","Observação","Sim","Não","N/A"]],
+        body:[["OM finalizada", F.omFinObs||"", mark(F.omFin==="Sim","ok"), mark(F.omFin==="Não","bad"), mark(F.omFin==="N/A","na")]],
         columnStyles:{0:{cellWidth:64}, 2:{cellWidth:14, halign:"center", fontStyle:"bold"}, 3:{cellWidth:14, halign:"center", fontStyle:"bold"}, 4:{cellWidth:14, halign:"center", fontStyle:"bold"}},
         didParseCell: d => { if(d.section==="head" && d.column.index>=2) d.cell.styles.halign = "center"; toneCell(d, 2); } });
       const lt = (v, tones) => v ? {content:v, tone:(tones||TONE)[v]} : "";

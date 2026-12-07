@@ -8,24 +8,24 @@
     "scope":  "./",
     "display":  "standalone",
     "orientation":  "portrait",
-    "background_color":  "#15202B",
-    "theme_color":  "#15202B",
+    "background_color":  "#1C2830",
+    "theme_color":  "#1C2830",
     "icons":  [
                   {
                       "type":  "image/png",
                       "sizes":  "192x192",
-                      "src":  "icons/icon-192.png"
+                      "src":  "icons/icon-192.png?v=19"
                   },
                   {
                       "type":  "image/png",
                       "sizes":  "512x512",
-                      "src":  "icons/icon-512.png"
+                      "src":  "icons/icon-512.png?v=19"
                   },
                   {
                       "purpose":  "maskable",
                       "type":  "image/png",
                       "sizes":  "512x512",
-                      "src":  "icons/maskable-512.png"
+                      "src":  "icons/maskable-512.png?v=19"
                   }
               ]
 }
