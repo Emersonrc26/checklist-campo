@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v20"; window.APP_NEWS = [{"t":"Avisos de atualização","d":"Toque em Ativar na tela inicial (ou em Ajustes) para receber uma notificação no celular quando o app atualizar."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=21">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=21">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v21"; window.APP_NEWS = [{"t":"Menu ☰ novo","d":"A escolha do cliente ganhou o visual novo, com ícone e cor para cada cliente."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -390,6 +390,40 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 .bar .ring circle{transition:stroke-dasharray .3s}
 .bar .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion: reduce){.sec>h3 .sbar i,.bar .ring circle{transition:none}}
+/* painel lateral (menu ☰) no visual Talude: topo escuro com curvas de nível, ícone e cor por cliente */
+.drawer.open{background:rgba(8,12,14,.6)}
+.drawer-panel{padding:0;gap:0;width:min(88vw,350px);border-right:0;box-shadow:12px 0 40px rgba(0,0,0,.28)}
+.dw-top{position:relative;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 22px;background:var(--bar) var(--topo) right -150px bottom -70px/420px 220px no-repeat;color:#EEF2EF;border-radius:0 0 22px 0}
+.dw-row{display:flex;align-items:center;gap:10px}
+.dw-mark{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.dw-mark svg{width:22px;height:22px}
+.dw-app{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.dw-app b{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.01em}
+.dw-app span{font-size:12.5px;color:#9FB0B7}
+.dw-top .icon-btn{color:#EEF2EF;border-color:rgba(255,255,255,.18);background:transparent}
+.dw-top h2{margin:22px 0 4px;font-family:var(--display);font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.005em;text-transform:none}
+.dw-top p{margin:0;color:#B9C4C9;font-size:14.5px;max-width:30ch}
+.client-list{gap:8px;padding:18px 14px 8px}
+.client-opt{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.client-opt .dot{display:none}
+.client-opt .c-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--c,var(--accent))}
+.client-opt .c-ic svg{width:25px;height:25px}
+.client-opt .txt{gap:2px}
+.client-opt b{font-size:20px;text-transform:none;letter-spacing:0;line-height:1.1}
+.client-opt .txt>span{font-size:13.5px;line-height:1.3}
+.client-opt small{display:none}
+.client-opt .c-n{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+.client-opt .c-ok{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);color:transparent;display:grid;place-items:center}
+.client-opt .c-ok svg{width:15px;height:15px}
+.client-opt.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.client-opt.on .c-ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.client-opt.on .c-n{color:var(--accent)}
+.client-opt.c-vale{--c:#2F6B8A} .client-opt.c-variados{--c:#3C7D5E} .client-opt.c-jobcards{--c:#A57A12} .client-opt.c-crm{--c:#4A5A66}
+.drawer-foot{margin:auto 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:12.5px}
+.drawer-foot b{color:var(--ink);font-weight:600}
+@media (prefers-color-scheme: dark){
+  .client-opt.c-vale{--c:#3F7FA0} .client-opt.c-variados{--c:#4E8F6F} .client-opt.c-jobcards{--c:#B88A1E} .client-opt.c-crm{--c:#5E707C}
+}
 
 /* abertura "Talude": curvas de nível em tela cheia e a varredura do radar (o único movimento do app) */
 .splash{background:var(--bar,#1C2830);align-items:flex-start;justify-content:flex-end;text-align:left;gap:0;overflow:hidden;
@@ -445,10 +479,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 </div>
 <div class="drawer" id="drawer" hidden>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <div class="drawer-h"><h2 id="drawerTitle">Cliente do relatório</h2><button class="icon-btn" data-act="drawer-close" aria-label="Fechar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
-    <p class="drawer-p">Escolha para qual cliente você vai fazer o relatório. A tela inicial mostra só os modelos e os relatórios desse cliente.</p>
+    <div class="dw-top"><div class="dw-row"><span class="dw-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3.2 19.5a7.3 7.3 0 0 1 10.3-10.3z" fill="#F2F5F4"/><path d="M9 15l3.6-3.6" stroke="#F2F5F4" stroke-width="2.2"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#E2690F" stroke-width="2.3"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#E2690F" stroke-width="2.3"/></svg></span><span class="dw-app"><b>Relatórios GPBR</b><span id="dwSub">Relatórios de campo</span></span>
+      <button class="icon-btn" data-act="drawer-close" aria-label="Fechar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+      <h2 id="drawerTitle">Para qual cliente é o relatório?</h2><p>A tela inicial mostra só os modelos e os relatórios do cliente escolhido.</p></div>
     <div class="client-list" id="clientList" role="radiogroup" aria-label="Cliente"></div>
-    <p class="drawer-foot">Relatórios GPBR · Desenvolvido por Emerson Costa</p>
+    <p class="drawer-foot" id="dwFoot"><span>Desenvolvido por <b>Emerson Costa</b></span></p>
   </aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1228,10 +1263,22 @@ async function deleteSelected(){
 }
 
 /* ============ painel lateral: cliente do relatório ============ */
+// ícone de cada cliente no painel (estilo Lucide): mina, maleta, prancheta, calendário
+const ICON_CLIENT = {
+  vale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>',
+  variados:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  jobcards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>',
+  crm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+};
 function renderDrawer(){
+  $("#dwSub").textContent = IS_TESTE ? "Versão de teste" : "Relatórios de campo";
+  $("#dwFoot").innerHTML = `<span>Desenvolvido por <b>Emerson Costa</b></span>${window.APP_VERSION ? `<span>${esc(window.APP_VERSION)}${IS_TESTE ? " · teste" : ""}</span>` : ""}`;
   $("#clientList").innerHTML = CLIENTS.map(c => { const n = TEMPLATES.filter(t => t.client === c.id).length;
-    return `<button class="client-opt${c.id === CLIENT ? " on" : ""}" data-act="client" data-id="${c.id}" role="radio" aria-checked="${c.id === CLIENT}" type="button">
-      <span class="dot" aria-hidden="true"></span><span class="txt"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span><small>${n ? n + (n > 1 ? " modelos" : " modelo") : "Modelos em breve"}</small></span></button>`; }).join("");
+    return `<button class="client-opt c-${c.id}${c.id === CLIENT ? " on" : ""}" data-act="client" data-id="${c.id}" role="radio" aria-checked="${c.id === CLIENT}" type="button">
+      <span class="c-ic" aria-hidden="true">${ICON_CLIENT[c.id] || ICON_CLIENT.variados}</span>
+      <span class="txt"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span><span class="c-n">${n ? n + (n > 1 ? " modelos" : " modelo") : "Modelos em breve"}</span></span>
+      <span class="c-ok" aria-hidden="true">${ICON_CLIENT.check}</span></button>`; }).join("");
 }
 function openDrawer(){ navOpen("drawer"); renderDrawer(); $("#drawer").hidden = false; requestAnimationFrame(() => $("#drawer").classList.add("open")); setTimeout(() => { const on = document.querySelector(".client-opt.on"); if(on) on.focus(); }, 50); }
 function closeDrawer(fromBack){ if(fromBack !== true) navClose("drawer"); const d = $("#drawer"); d.classList.remove("open"); setTimeout(() => d.hidden = true, 220); }
