@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para funcionar sem internet.
 // Gerado por build-pwa.ps1 a partir de sw-modelo.js (não edite o sw.js das pastas pwa diretamente).
-const VERSION = "v23";
+const VERSION = "v24";
 // O app oficial e o de teste ficam no mesmo endereço (emersonrc26.github.io) e dividem o armazenamento
 // de cache do navegador: cada um só mexe nos caches com o próprio prefixo.
 const PREFIX = "relatorios-gpbr-oficial-";
@@ -70,15 +70,18 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {notification: {body: e.data ? e.data.text() : ""}}; }
   const n = d.notification || {}, x = d.data || {};
-  e.waitUntil(self.registration.showNotification(n.title || x.title || "Relatórios GPBR", {
+  // o aviso chega quando há versão nova: aproveita para já baixá-la, mesmo com o app fechado
+  const baixa = self.registration.update().catch(() => {});
+  e.waitUntil(Promise.all([baixa, self.registration.showNotification(n.title || x.title || "Relatórios GPBR", {
     body: n.body || x.body || "O app foi atualizado. Abra para ver as novidades.",
     icon: "./icons/icon-192.png", badge: "./icons/badge-96.png", tag: "gpbr-aviso", renotify: true, data: {url: "./"}
-  }));
+  })]));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(ws => {
     const aberta = ws.find(c => c.url.startsWith(self.registration.scope));
+    if (aberta) aberta.postMessage({tipo: "procurar-atualizacao"});
     return aberta ? aberta.focus() : self.clients.openWindow("./");
   }));
 });

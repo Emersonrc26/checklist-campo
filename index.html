@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=23">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=23">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v23"; window.APP_NEWS = [{"t":"Escolha do modelo do radar","d":"Todas as opções (FX, XT, SARx…) ficam sempre na tela: é só tocar para trocar. Em Outro, dá para digitar."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=24">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=24">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v24"; window.APP_NEWS = [{"t":"Escolha do modelo do radar","d":"FX, XT, SARx e os outros ficam sempre na tela, em botões: é só tocar para trocar."},{"t":"Atualização automática","d":"O app se atualiza sozinho, mesmo se ficar aberto, e volta para o relatório em que você estava."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -1450,6 +1450,7 @@ function renderForm(){
 
 /* ============ eventos ============ */
 let photoTarget = null;
+let fotoPendente = 0;   // câmera ou galeria aberta: o app não pode recarregar até a foto voltar
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act],[data-seg],[data-chip]"); if(!b) return;
   if(b.dataset.seg){
@@ -1504,7 +1505,7 @@ document.addEventListener("click", async e => {
   else if(act==="delm"){ R.team.splice(+b.dataset.i,1); $("#team").innerHTML = teamHTML(); touch(); }
   else if(act==="addx"){ const si = b.dataset.s, k = "x"+uid(); (R.extra["s"+si] ||= []).push({k, t:""}); renderKeepScroll(); const inp = document.querySelector(`#it-${k} input`); if(inp) inp.focus(); touch(); }
   else if(act==="delx"){ const k = b.dataset.k; Object.keys(R.extra).forEach(s => R.extra[s] = R.extra[s].filter(x => x.k!==k)); delete R.answers[k]; renderKeepScroll(); touch(); }
-  else if(act==="cam" || act==="gal"){ photoTarget = b.dataset.g; const inp = $(act==="cam" ? "#camIn" : "#galIn"); inp.value = ""; inp.click(); }
+  else if(act==="cam" || act==="gal"){ photoTarget = b.dataset.g; fotoPendente = Date.now(); const inp = $(act==="cam" ? "#camIn" : "#galIn"); inp.value = ""; inp.click(); }
   else if(act==="delph"){ if(await confirmSheet("Excluir esta foto?", "Ela será removida do relatório.", "Excluir")){ const g = b.dataset.g; R.photos[g] = (R.photos[g]||[]).filter(p => p.id!==b.dataset.p); refreshGroup(g); touch(); } }
 });
 function renderKeepScroll(){ const y = window.scrollY; renderForm(); window.scrollTo(0, y); }
@@ -1539,8 +1540,9 @@ document.addEventListener("change", e => {
     }
     refreshGroup(g); touch();
   } catch(err){ toast("Não foi possível ler a imagem. Tente outra foto."); }
-  busy(false);
+  busy(false); fotoPendente = 0;
 }));
+["#camIn","#galIn"].forEach(sel => $(sel).addEventListener("cancel", () => { fotoPendente = 0; }));
 
 /* foto tirada pela câmera do app: a câmera do navegador não grava no celular, então uma cópia vai para Downloads,
    pasta que a galeria do Android mostra (álbum "Download"). A cópia é reduzida (lado maior 2560 px) para não
@@ -2110,6 +2112,28 @@ function buildPdf(r){
 }
 
 /* ============ início ============ */
+/* atualização com relatório aberto: grava, recarrega e volta para o mesmo relatório, no mesmo ponto da tela */
+const RETOMAR = "gpbr-retomar";
+async function recarregarNoRelatorio(){
+  if(!idb || !R) return false;   // sem banco no aparelho, recarregar perderia o relatório
+  const id = R.id, y = window.scrollY;
+  try { clearTimeout(saveTimer); await dbPut(R); if(JSON.stringify(await dbGet(id)) !== JSON.stringify(R)) return false;   // só recarrega se o gravado for igual ao da tela
+    sessionStorage.setItem(RETOMAR, JSON.stringify({id, y})); }
+  catch(e){ return false; }
+  location.reload(); return true;
+}
+async function retomarRelatorio(){
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem(RETOMAR)); sessionStorage.removeItem(RETOMAR); } catch(e){}
+  if(!p) return false;
+  let r = null; try { r = await dbGet(p.id); } catch(e){}
+  if(!r) return false;
+  R = r; renderForm();
+  if(history.state && history.state.layer === "form") navLayers.push("form"); else navOpen("form");   // o passo do voltar já existe no histórico
+  requestAnimationFrame(() => window.scrollTo(0, p.y || 0));
+  return true;
+}
+
 /* abertura: a capa fica na tela enquanto a chave e os ajustes carregam; depois, no primeiro uso, o aviso de privacidade */
 (async function boot(){
   const sp = $("#splash"); let gone = false, ready = false;
@@ -2121,27 +2145,50 @@ function buildPdf(r){
   await keyReady; await loadSettings(); applyTheme(settings.theme); await contaLoad();
   try { const c = await kvGet("client"); if(c && CLIENTS.some(x => x.id === c)) CLIENT = c; } catch(e){}
   await renderHome();
-  ready = true; if(timeUp) hide();
+  ready = true; if(await retomarRelatorio() || timeUp) hide();
   if(conta) sync();
   renovarAvisos();
 })();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  // Quando uma versão nova assume, recarrega na hora (na tela inicial) ou ao voltar para ela (no meio de um relatório).
-  // Com uma janela aberta (aviso de novidades, privacidade, ajustes), espera ela ser fechada para não sumir com ela.
+  // Quando uma versão nova assume, recarrega sozinho. Com um relatório aberto, espera uma pausa no uso, grava,
+  // recarrega e volta para o mesmo relatório. Nunca recarrega com janela aberta, câmera/galeria aberta ou PDF em andamento.
   const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  const applyUpdate = () => {
-    if (reloaded) return;
-    if (R) { window.__reloadOnHome = true; toast("Versão nova do app pronta. Ela abre quando você voltar para o início."); return; }
-    if (!document.getElementById("modal").hidden) { setTimeout(applyUpdate, 400); return; }
-    reloaded = true; location.reload();
+  let reloaded = false, esperando = false, ultimoUso = Date.now();
+  ["pointerdown", "keydown", "input", "scroll", "touchmove"].forEach(t => window.addEventListener(t, () => { ultimoUso = Date.now(); }, {capture: true, passive: true}));
+  const visivel = id => { const e = document.getElementById(id); return !!e && !e.hidden; };
+  const digitando = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  const podeRecarregar = () => {
+    if (visivel("modal") || visivel("busy") || visivel("splash")) return false;
+    if (!R) return true;
+    if (document.hidden || (fotoPendente && Date.now() - fotoPendente < 600000)) return false;
+    return Date.now() - ultimoUso > (digitando() ? 20000 : 3000);
   };
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) applyUpdate(); });
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => reg.update()).catch(() => {});
-  });
+  const applyUpdate = async () => {
+    if (reloaded) return;
+    if (!podeRecarregar()) { setTimeout(applyUpdate, 500); return; }
+    reloaded = true;
+    if (!R) { location.reload(); return; }
+    // a página aberta já é a da versão nova (veio da rede): não precisa interromper o relatório
+    const jaNova = (await caches.keys()).includes("relatorios-gpbr-" + APP_CONFIG.variant + "-" + APP_VERSION);
+    if (jaNova) { reloaded = false; window.__reloadOnHome = true; return; }
+    if (!(await recarregarNoRelatorio())) { reloaded = false; window.__reloadOnHome = true; toast("Versão nova do app pronta. Ela abre quando você voltar para o início."); }
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !esperando) { esperando = true; applyUpdate(); } });
+
+  // Procura versão nova ao abrir, ao voltar para o app (ele costuma ficar aberto em segundo plano), ao tocar no aviso e a cada 15 min.
+  let registro = null, ultimaBusca = 0;
+  const procurar = ja => {
+    if (!registro || (!ja && Date.now() - ultimaBusca < 30000)) return;
+    ultimaBusca = Date.now(); registro.update().catch(() => {});
+  };
+  const registrar = () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => { registro = reg; procurar(true); }).catch(() => {});
+  if (document.readyState === "complete") registrar(); else window.addEventListener("load", registrar);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) procurar(); });
+  window.addEventListener("online", () => procurar());
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.tipo === "procurar-atualizacao") procurar(true); });
+  setInterval(() => { if (!document.hidden) procurar(); }, 900000);
 }
 </script>
 </body>
