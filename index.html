@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=22">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=22">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v22"; window.APP_NEWS = [{"t":"Movimentação geral","d":"Modelo novo em Clientes Variados, com fotos de antes e do depois."},{"t":"Site support","d":"Modelo novo em Clientes Variados: atividade, ação, impacto, status do radar e fotos."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=23">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=23">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v23"; window.APP_NEWS = [{"t":"Escolha do modelo do radar","d":"Todas as opções (FX, XT, SARx…) ficam sempre na tela: é só tocar para trocar. Em Outro, dá para digitar."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -181,6 +181,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 .act label{flex:1;min-width:0}
 .act .reading{width:130px;flex:none}
 
+#in-modelo[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--sunk);border-radius:99px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -1408,6 +1409,14 @@ function teamHTML(){
     <div class="f"><label for="hi-${i}">Início</label><input type="time" id="hi-${i}" data-bind="team.${i}.inicio" value="${esc(m.inicio)}"></div>
     <div class="f"><label for="hf-${i}">Fim</label><input type="time" id="hf-${i}" data-bind="team.${i}.fim" value="${esc(m.fim)}"></div></div></div>`).join("");
 }
+// modelo do radar: todas as opções sempre à vista (a lista de sugestões do navegador escondia as outras depois de escolher uma)
+function modeloHTML(T, v, outro){
+  const livre = outro || (!!v && !T.modelos.includes(v));
+  const chip = (o, on) => `<button type="button" class="chip${on ? " on" : ""}" data-act="modelo" data-v="${esc(o)}" role="radio" aria-checked="${on}">${esc(o || "Outro")}</button>`;
+  return `<span class="lbl req" id="lb-modelo">Modelo</span>
+    <div class="chips" role="radiogroup" aria-labelledby="lb-modelo">${T.modelos.map(o => chip(o, !livre && o === v)).join("")}${chip("", livre)}</div>
+    <input type="text" id="in-modelo" data-bind="header.modelo" value="${esc(v)}" placeholder="Qual modelo?" aria-label="Outro modelo" ${livre ? "" : "hidden"}>`;
+}
 function renderForm(){
   const T = tplById(R.templateId); renderTop("form");
   const h = R.header, numRef = {n:0};
@@ -1426,7 +1435,7 @@ function renderForm(){
         <div class="f" id="f-local"><label class="req" for="in-local">${esc(lab(T, "local", "Localidade"))}</label><input type="text" id="in-local" data-bind="header.local" value="${esc(h.local)}" placeholder="Nome do site"></div>
         <div class="f" id="f-tag"><label class="req" for="in-tag">${esc(lab(T, "tag", "TAG do radar"))}</label><input type="text" class="mono" id="in-tag" data-bind="header.tag" value="${esc(h.tag)}" placeholder="Ex.: SSR123" autocapitalize="characters"></div>
       </div>
-      <div class="f" id="f-modelo"><label class="req" for="in-modelo">Modelo</label><input type="text" id="in-modelo" list="modelos" data-bind="header.modelo" value="${esc(h.modelo)}" placeholder="${esc(T.modelos.join(", "))}"><datalist id="modelos">${T.modelos.map(m=>`<option value="${esc(m)}">`).join("")}</datalist></div>
+      <div class="f" id="f-modelo">${modeloHTML(T, h.modelo)}</div>
     </div></section>
     <section class="sec" id="sec-team"><h3><span class="n">1.</span>Equipe de atendimento à demanda</h3><div class="sec-b">
       <div id="team" style="display:flex;flex-direction:column;gap:10px">${teamHTML()}</div>
@@ -1462,6 +1471,13 @@ document.addEventListener("click", async e => {
     $("#outroWrap").hidden = !R.chips.includes("Outros"); touch(); return;
   }
   const act = b.dataset.act;
+  if(act==="modelo"){
+    const T = tplById(R.templateId), v = b.dataset.v, h = R.header;
+    if(v) h.modelo = v; else if(T.modelos.includes(h.modelo)) h.modelo = "";   // "Outro": abre o campo, sem apagar o que já foi digitado
+    $("#f-modelo").innerHTML = modeloHTML(T, h.modelo, !v);
+    if(!v) $("#in-modelo").focus({preventScroll:true}); else document.querySelector('#f-modelo .chip.on').focus({preventScroll:true});
+    touch(); return;
+  }
   if(act==="new"){ R = newReport(b.dataset.tid); await dbPut(R); renderForm(); navOpen("form"); }
   else if(act==="open"){ let r = null; try { r = await dbGet(b.dataset.id); } catch(e){} if(r){ R = r; renderForm(); navOpen("form"); } else toast("Não foi possível abrir este relatório"); }
   else if(act==="del"){ if(await confirmSheet("Excluir relatório?", conta ? "O rascunho e as fotos dele serão apagados deste aparelho e da sua conta." : "O rascunho e as fotos dele serão apagados deste aparelho.", "Excluir")){ await excluirRelatorios([b.dataset.id]); renderHome(); toast("Relatório excluído"); } }
