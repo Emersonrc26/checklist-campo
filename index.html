@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relatórios GPBR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=21">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=21">
-<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v21"; window.APP_NEWS = [{"t":"Menu ☰ novo","d":"A escolha do cliente ganhou o visual novo, com ícone e cor para cada cliente."}];</script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=22">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=22">
+<script>window.APP_CONFIG = {variant:"oficial", db:"checklist-campo"}; window.APP_VERSION = "v22"; window.APP_NEWS = [{"t":"Movimentação geral","d":"Modelo novo em Clientes Variados, com fotos de antes e do depois."},{"t":"Site support","d":"Modelo novo em Clientes Variados: atividade, ação, impacto, status do radar e fotos."}];</script>
 <script src="logos.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -308,19 +308,19 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
   --bg:#E9ECE6; --surface:#FFFFFF; --sunk:#F3F5F0; --ink:#17232B; --muted:#56636B; --line:#CDD4CB;
   --accent:#E2690F; --accent-ink:#FFFFFF; --accent-soft:#FBE6D3;
   --ok:#1F8A4C; --warn:#B47F06; --bad:#BE3527; --na:#6B7880; --bar:#1C2830; --bar-2:#2A3842; --r:12px;
-  --k-prev:#2F6B8A; --k-insp:#3C7D5E; --k-corr:#9A4321; --k-jc:#A57A12; --k-dia:#4A5A66;
+  --k-prev:#2F6B8A; --k-insp:#3C7D5E; --k-corr:#9A4321; --k-jc:#A57A12; --k-dia:#4A5A66; --k-mov:#5B5490; --k-site:#1F7A78;
   --topo:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220'><g fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.2'><path d='M-20 190 C60 150 110 175 170 140 S290 60 440 90'/><path d='M-20 168 C55 130 115 150 175 118 S285 40 440 66'/><path d='M-20 146 C50 110 120 126 180 96 S280 22 440 44'/><path d='M-20 124 C48 92 125 102 186 76 S276 6 440 22'/><path d='M-20 102 C46 74 130 80 192 56 S272 -8 440 2'/><path d='M-20 212 C70 172 105 198 165 164 S300 82 440 116'/><path d='M60 220 C120 200 150 205 210 180 S330 120 440 140'/></g><circle cx='318' cy='62' r='3' fill='%23E2690F'/><path d='M318 62 L392 20' stroke='%23E2690F' stroke-opacity='.55' stroke-width='1.4'/><path d='M318 62 m-52 -6 a52 52 0 0 1 92 -26' fill='none' stroke='%23E2690F' stroke-opacity='.35' stroke-width='1.2'/></svg>");
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10181D; --surface:#18232A; --sunk:#131D23; --ink:#E7ECE9; --muted:#97A4AB; --line:#2A3740;
   --accent:#F28A35; --accent-ink:#1B0E04; --accent-soft:#3A2515; --bar:#0B1216; --bar-2:#1D2930;
   --ok:#3DBA72; --warn:#E3AE2B; --bad:#EE6A5E; --na:#8E9AA1;
-  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6}}
+  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6; --k-mov:#948CCB; --k-site:#4FAFAB}}
 :root[data-theme="dark"]{
   --bg:#10181D; --surface:#18232A; --sunk:#131D23; --ink:#E7ECE9; --muted:#97A4AB; --line:#2A3740;
   --accent:#F28A35; --accent-ink:#1B0E04; --accent-soft:#3A2515; --bar:#0B1216; --bar-2:#1D2930;
   --ok:#3DBA72; --warn:#E3AE2B; --bad:#EE6A5E; --na:#8E9AA1;
-  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6}
+  --k-prev:#5C9DBF; --k-insp:#6BAE8C; --k-corr:#D27A52; --k-jc:#D7A93C; --k-dia:#8C9BA6; --k-mov:#948CCB; --k-site:#4FAFAB}
 .top{border-bottom:0}
 .top h1{text-transform:none;letter-spacing:0;font-size:22px}
 .top h1 small{opacity:.75;letter-spacing:0}
@@ -351,7 +351,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 .tpl .tag{display:none}
 .tpl .k-ic{grid-row:1/span 2;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--k,var(--accent))}
 .tpl .k-ic svg{width:26px;height:26px}
-.tpl.k-prev{--k:var(--k-prev)} .tpl.k-insp{--k:var(--k-insp)} .tpl.k-corr{--k:var(--k-corr)} .tpl.k-jc{--k:var(--k-jc)} .tpl.k-dia{--k:var(--k-dia)}
+.tpl.k-prev{--k:var(--k-prev)} .tpl.k-insp{--k:var(--k-insp)} .tpl.k-corr{--k:var(--k-corr)} .tpl.k-jc{--k:var(--k-jc)} .tpl.k-dia{--k:var(--k-dia)} .tpl.k-mov{--k:var(--k-mov)} .tpl.k-site{--k:var(--k-site)}
 /* relatórios salvos: quanto já foi preenchido */
 .rep{border-radius:var(--r)}
 .rep .m{font-family:var(--body);font-size:13.5px}
@@ -506,8 +506,10 @@ const ICON_KIND = {
   corr: sv24('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
   jc: sv24('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
   dia: sv24('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>'),
+  mov: sv24('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'),
+  site: sv24('<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'),
 };
-const KIND_KEY = {"Preventiva":"prev", "Inspeção":"insp", "Corretiva":"corr", "JobCard":"jc", "Diário":"dia"};
+const KIND_KEY = {"Preventiva":"prev", "Inspeção":"insp", "Corretiva":"corr", "JobCard":"jc", "Diário":"dia", "Movimentação":"mov", "Site support":"site"};
 const ICON_ST = {
   "Bom": sv24('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   "Reparar": sv24('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
@@ -688,6 +690,30 @@ TEMPLATES.push(
 // Clientes Variados: os mesmos MTM e a Corretiva geral da Vale, sem o campo OM (é do Dynaway da Vale)
 const MODELOS_VAR = ["SARx","Doppler","FX","XT","ETR","GNSS"];   // equipamentos atendidos em Clientes Variados
 TEMPLATES.push(...["mtm-doppler","mtm-sarx","mtm-series","corretiva"].map(id => ({...TEMPLATES.find(t => t.id === id), id:id+"-var", client:"variados", noOm:true, modelos:MODELOS_VAR})));
+/* Clientes Variados: Movimentação geral e Site support (extraídos dos .docx "Modelo Movimentação Geral" e "Modelo Site support").
+   omOpc = o documento tem o campo OM, mas nem todo cliente usa: aparece no formulário e no PDF sem ser obrigatório. */
+const STATUS_RADAR = {type:"fields", title:"Status do radar após intervenção", fields:[
+  {id:"status",label:"Status",req:true,choice:["Operante","Operante com restrição","Inoperante","Aguardando suporte de outra equipe"]},
+  {id:"statusObs",label:"Detalhes",area:true,ph:"Complemento do status (opcional)"}]};
+const OBS_AD = {type:"fields", title:"Observações adicionais", fields:[{id:"obsAd",label:"Observações",area:true}]};
+TEMPLATES.push(
+  {id:"movimentacao-var", kind:"Movimentação", client:"variados", name:"Movimentação geral", short:"Movimentacao", title:"RELATÓRIO DE MANUTENÇÃO GROUNDPROBE",
+   tipo:"Movimentação de radar", meta:"Solicitação, ação, status e fotos de antes e depois", omOpc:true, modelo:"", modelos:MODELOS_VAR, sections:[
+    {type:"fields", title:"Atividade realizada", fields:[
+      {id:"solicitada",label:"Atividade solicitada",area:true,req:true,ph:"Foi solicitado por… a movimentação do radar… para… (desmonte ou troca de praça)"},
+      {id:"acao",label:"Ação",area:true,req:true,ph:"Foi realizada a remoção do equipamento no dia… e a instalação no dia… (no mesmo lugar ou na nova praça de monitoramento)"}]},
+    STATUS_RADAR,
+    {type:"photos", title:"Fotos e evidências", groups:["Fotos de antes","Fotos do depois"], free:true},
+    OBS_AD ]},
+  {id:"site-support-var", kind:"Site support", client:"variados", name:"Site support", short:"Site_Support", title:"RELATÓRIO DE SITE SUPPORT GROUNDPROBE",
+   tipo:"Site support", meta:"Solicitação, ação, impacto, status e fotos", omOpc:true, modelo:"", modelos:MODELOS_VAR, sections:[
+    {type:"fields", title:"Atividade realizada", fields:[
+      {id:"solicitada",label:"Atividade solicitada",area:true,req:true,ph:"Foi identificado… (causa e como chegou neste diagnóstico)"},
+      {id:"acao",label:"Ação realizada",area:true,req:true,ph:"Foi realizado… (o que foi feito e se houve substituição de alguma peça)"},
+      {id:"impacto",label:"Impacto",area:true,ph:"Devido à atividade realizada houve… (ex.: indisponibilidade, perda de dados)"}]},
+    STATUS_RADAR,
+    {type:"photos", title:"Fotos e evidências", groups:["Registro fotográfico"], free:true},
+    OBS_AD ]});
 /* CRM: report diário de campo (Geomin • Vale). "diario" = cabeçalho só com responsável, data e estrutura; sem OM, TAG, modelo nem equipe.
    Campos com when:[id, valor] só aparecem (e só são obrigatórios) quando a escolha id vale aquele valor. */
 const HOUVE = {"Não houve":"ok","Houve":"warn"};
@@ -1111,7 +1137,7 @@ function audit(r){
   const T = tplById(r.templateId), miss = []; let total = 0, done = 0;
   const chk = (ok, label, anchor) => { total++; if(ok) done++; else miss.push({label, anchor}); };
   const h = r.header;
-  chk(h.resp, lab(T, "resp", "Responsável técnico"), "f-resp"); if(!T.noOm) chk(h.om, lab(T, "om", "Número da OM"), "f-om"); chk(h.local, lab(T, "local", "Localidade"), "f-local");
+  chk(h.resp, lab(T, "resp", "Responsável técnico"), "f-resp"); if(!T.noOm && !T.omOpc) chk(h.om, lab(T, "om", "Número da OM"), "f-om"); chk(h.local, lab(T, "local", "Localidade"), "f-local");
   chk(h.data, lab(T, "data", "Data de início"), "f-data");
   if(!T.diario){
     if(h.dataFim) chk(h.dataFim >= h.data, "Data de término antes da data de início", "f-dataFim"); chk(h.tag, lab(T, "tag", "TAG do radar"), "f-tag"); chk(h.modelo, "Modelo do radar", "f-modelo");
@@ -1123,7 +1149,7 @@ function audit(r){
       (r.extra["s"+si]||[]).forEach(x => chk(r.answers[x.k]?.status && x.t, s.title+": item adicional", "it-"+x.k));
       s.photos.forEach((g, gi) => { const k="s"+si+"g"+gi; chk((r.photos[k]||[]).length, "Foto: "+g, "pg-"+k); });
     }
-    if(s.type==="photos" && !s.optional) s.groups.forEach((g, gi) => { const k="s"+si+"g"+gi; chk((r.photos[k]||[]).length, s.title+": ao menos 1 foto", "pg-"+k); });
+    if(s.type==="photos" && !s.optional) s.groups.forEach((g, gi) => { const k="s"+si+"g"+gi; chk((r.photos[k]||[]).length, (s.groups.length > 1 ? g : s.title)+": ao menos 1 foto", "pg-"+k); });
     if(s.type==="fields") s.fields.filter(f => f.req && fieldOn(f, r)).forEach(f => chk(String(r.texts[f.id] ?? "").trim(), s.title+": "+f.label, "f-"+f.id));
     if(s.type==="chips" && s.req) chk(r.chips.length, "Classe de falha", "sec-"+si);
     if(s.type==="final"){ if(!T.noOm) chk(r.final.omFin, "OM finalizada?", "fin-omFin"); chk(r.final.cond, "Condição geral do radar", "fin-cond"); chk(r.final.manut, "Manutenção adicional?", "fin-manut"); chk(r.final.pend, "Há pendência?", "fin-pend"); }
@@ -1164,9 +1190,9 @@ function sectionsOf(T){
 /* ============ início ============ */
 async function renderHome(){
   R = null; renderTop("home");
-  const groups = [["Preventiva","Manutenção preventiva (MTM)"],["Inspeção","Inspeção"],["Corretiva","Manutenção corretiva"],["JobCard","JobCard de MTM"],["Diário","Report diário de campo"]];
+  const groups = [["Preventiva","Manutenção preventiva (MTM)"],["Inspeção","Inspeção"],["Corretiva","Manutenção corretiva"],["Movimentação","Movimentação"],["Site support","Site support"],["JobCard","JobCard de MTM"],["Diário","Report diário de campo"]];
   const count = T => { let it=0, ph=0, mt=0; T.sections.forEach(s => { if(s.type==="checklist"){ if(s.mat) mt+=s.items.length; else it+=s.items.length; ph+=s.photos.length; } if(s.type==="activities") it+=s.items.length; if(s.type==="photos" && !s.optional) ph+=s.groups.length; }); return [it, ph, mt]; };
-  const card = T => { const [it, ph, mt] = count(T); const meta = T.kind==="Corretiva" ? "Falha, ação, classe e evidências" : T.diario ? "Status, horários, segurança, atividades e fotos" : T.kind==="JobCard" ? `${it} atividades · ${mt} materiais` : `${it} ${T.kind==="Inspeção"?"atividades":"itens"} · ${ph} ${ph>1?"grupos de fotos":"grupo de fotos"}`;
+  const card = T => { const [it, ph, mt] = count(T); const meta = T.meta ? T.meta : T.kind==="Corretiva" ? "Falha, ação, classe e evidências" : T.diario ? "Status, horários, segurança, atividades e fotos" : T.kind==="JobCard" ? `${it} atividades · ${mt} materiais` : `${it} ${T.kind==="Inspeção"?"atividades":"itens"} · ${ph} ${ph>1?"grupos de fotos":"grupo de fotos"}`;
     return `<button class="tpl k-${KIND_KEY[T.kind]||"prev"}" data-act="new" data-tid="${T.id}" type="button"><span class="k-ic" aria-hidden="true">${ICON_KIND[KIND_KEY[T.kind]||"prev"]}</span><span class="tag">${esc(T.kind)}</span><b>${esc(T.name)}</b><span>${meta}</span></button>`; };
   const C = clientOf(CLIENT), tpls = TEMPLATES.filter(t => t.client === CLIENT);
   const models = tpls.length
@@ -1236,7 +1262,7 @@ function renderSaved(){
   const info = m => { if(m.broken) return [`Relatório que não pôde ser aberto`, m.updatedAt ? fmtDT(m.updatedAt) : ""];
     const T = tplById(m.templateId);
     return [`${esc(T.name)}<span class="pill ${m.status==="finalizado"?"done":"draft"}">${m.status==="finalizado"?"PDF gerado":"Rascunho "+m.pct+"%"}</span>`,
-      `${T.noOm ? "" : `${T.labels ? "JIRA" : "OM"} ${esc(m.om||"—")} · `}${T.diario ? esc(m.local||"sem estrutura") : esc(m.tag||"sem TAG")} · ${fmtDT(m.updatedAt)}`]; };
+      `${T.noOm || (T.omOpc && !m.om) ? "" : `${T.labels ? "JIRA" : "OM"} ${esc(m.om||"—")} · `}${T.diario ? esc(m.local||"sem estrutura") : esc(m.tag||"sem TAG")} · ${fmtDT(m.updatedAt)}`]; };
   el.innerHTML = list.length ? list.map(m => { const [t, meta] = info(m);
     if(selMode){ const on = selIds.has(m.id);
       return `<button class="rep pick${on?" on":""}" data-act="pick" data-id="${m.id}" role="checkbox" aria-checked="${on}" type="button"><span class="box" aria-hidden="true">${on?ICON.check:""}</span><span class="t">${t}</span><span class="m">${meta}</span></button>`; }
@@ -1393,7 +1419,7 @@ function renderForm(){
         <div class="f" id="f-local"><label class="req" for="in-local">${esc(lab(T, "local", "Localidade"))}</label><input type="text" id="in-local" data-bind="header.local" value="${esc(h.local)}" placeholder="Nome da barragem ou estrutura"></div>
       </div>
     </div></section>` : `<div class="grid2">
-        ${T.noOm ? "" : `<div class="f" id="f-om"><label class="req" for="in-om">${esc(lab(T, "om", "OM"))}</label><input type="text" class="mono" id="in-om" data-bind="header.om" value="${esc(h.om)}" ${T.labels ? 'autocapitalize="characters" placeholder="Ex.: MTM-1234"' : 'inputmode="numeric" placeholder="2026XXXXXXXXX"'}></div>`}
+        ${T.noOm ? "" : `<div class="f" id="f-om"><label class="${T.omOpc ? "" : "req"}" for="in-om">${esc(lab(T, "om", "OM"))}${T.omOpc ? " (opcional)" : ""}</label><input type="text" class="mono" id="in-om" data-bind="header.om" value="${esc(h.om)}" ${T.labels ? 'autocapitalize="characters" placeholder="Ex.: MTM-1234"' : 'inputmode="numeric" placeholder="2026XXXXXXXXX"'}></div>`}
         <div class="f" id="f-data"><label class="req" for="in-data">Data de início</label><input type="date" id="in-data" data-bind="header.data" value="${esc(h.data)}"></div>
         <div class="f" id="f-dataFim"><label for="in-dataFim">Data de término</label><input type="date" id="in-dataFim" data-bind="header.dataFim" value="${esc(h.dataFim)}" min="${esc(h.data)}" aria-describedby="hint-dataFim">
           <span id="hint-dataFim" style="font-size:13px;color:var(--muted)">Só se a atividade passou de um dia.</span></div>
@@ -1949,7 +1975,7 @@ function buildPdf(r){
   };
 
   /* identificação */
-  const tipo = T.kind==="Preventiva" ? "Manutenção preventiva (MTM)" : T.kind==="JobCard" ? "JobCard de MTM (preventiva)" : T.kind==="Inspeção" ? "Inspeção" : "Manutenção corretiva";
+  const tipo = T.tipo ? T.tipo : T.kind==="Preventiva" ? "Manutenção preventiva (MTM)" : T.kind==="JobCard" ? "JobCard de MTM (preventiva)" : T.kind==="Inspeção" ? "Inspeção" : "Manutenção corretiva";
   if(T.diario) table({ body:[
       [{content:lab(T, "resp", "Responsável"), styles:LAB}, {content:h.resp||"", colSpan:3, styles:{fontStyle:"bold"}}],
       [{content:lab(T, "data", "Data"), styles:LAB}, fmtDate(h.data), {content:"Atividade", styles:LAB}, T.name],
@@ -2055,7 +2081,7 @@ function buildPdf(r){
     const tl = doc.splitTextToSize(T.title, CW - wl - wr - 6);
     doc.text(tl, cx, tl.length > 1 ? 12.5 : 14.5, {align:"center"});
     doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUT);
-    doc.text(`${T.name}  ·  ${T.noOm ? "" : `${T.labels ? "JIRA" : "OM"} ${h.om || "—"}  ·  `}${fmtPeriodo(h)}`, cx, tl.length > 1 ? 21.5 : 20.5, {align:"center"});
+    doc.text(`${T.name}  ·  ${T.noOm || (T.omOpc && !h.om) ? "" : `${T.labels ? "JIRA" : "OM"} ${h.om || "—"}  ·  `}${fmtPeriodo(h)}`, cx, tl.length > 1 ? 21.5 : 20.5, {align:"center"});
     doc.setDrawColor(...ACC); doc.setLineWidth(0.9); doc.line(M, 25, W - M, 25);
     doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, H - 22, W - M, H - 22);
     doc.setFontSize(7.5); doc.setTextColor(...MUT);
